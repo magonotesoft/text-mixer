@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>テキストミックスツール</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: bold;
+        }
+        
+        .tab:hover {
+            color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result-area {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result-area.show {
+            display: block;
+        }
+        
+        .error {
+            background: #fee;
+            border: 2px solid #fcc;
+            color: #c00;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 テキストミックスツール</h1>
+        <p class="subtitle">2つのテキストをミックス・分割できるWebアプリ</p>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('mix')">ミックス</button>
+            <button class="tab" onclick="switchTab('split')">分割</button>
+        </div>
+        
+        <!-- ミックスタブ -->
+        <div id="mix-tab" class="tab-content active">
+            <div class="input-group">
+                <label for="text1">テキスト1</label>
+                <textarea id="text1" rows="8" placeholder="1行目のテキスト
+2行目のテキスト
+3行目のテキスト"></textarea>
+            </div>
+            
+            <div class="input-group">
+                <label for="text2">テキスト2</label>
+                <textarea id="text2" rows="8" placeholder="A行目のテキスト
+B行目のテキスト
+C行目のテキスト"></textarea>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="addBlankLine" checked>
+                <label for="addBlankLine">各ペアの後に空行を追加</label>
+            </div>
+            
+            <button onclick="mixTexts()">🔀 ミックス実行</button>
+            
+            <div id="mix-result" class="result-area">
+                <label for="mixedText">結果</label>
+                <textarea id="mixedText" rows="15" readonly></textarea>
+            </div>
+            
+            <div id="mix-error" class="error"></div>
+        </div>
+        
+        <!-- 分割タブ -->
+        <div id="split-tab" class="tab-content">
+            <div class="input-group">
+                <label for="mixedInput">ミックスされたテキスト</label>
+                <textarea id="mixedInput" rows="15" placeholder="1行目のテキスト
+A行目のテキスト
+
+2行目のテキスト
+B行目のテキスト"></textarea>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="hasBlankLines" checked>
+                <label for="hasBlankLines">空行が含まれている</label>
+            </div>
+            
+            <button onclick="splitTexts()">✂️ 分割実行</button>
+            
+            <div id="split-result" class="result-area">
+                <div class="two-column">
+                    <div class="input-group">
+                        <label for="splitText1">テキスト1</label>
+                        <textarea id="splitText1" rows="12" readonly></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label for="splitText2">テキスト2</label>
+                        <textarea id="splitText2" rows="12" readonly></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="split-error" class="error"></div>
+        </div>
+    </div>
+    
+    <script>
+        function switchTab(tabName) {
+            // タブボタンの切り替え
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // コンテンツの切り替え
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+        
+        async function mixTexts() {
+            const text1 = document.getElementById('text1').value;
+            const text2 = document.getElementById('text2').value;
+            const addBlankLine = document.getElementById('addBlankLine').checked;
+            
+            // エラー表示をクリア
+            const errorDiv = document.getElementById('mix-error');
+            errorDiv.classList.remove('show');
+            
+            try {
+                const response = await fetch('/mix', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text1: text1,
+                        text2: text2,
+                        addBlankLine: addBlankLine
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('mixedText').value = data.result;
+                    document.getElementById('mix-result').classList.add('show');
+                } else {
+                    errorDiv.textContent = '❌ エラー: ' + data.error;
+                    errorDiv.classList.add('show');
+                }
+            } catch (error) {
+                errorDiv.textContent = '❌ エラー: ' + error.message;
+                errorDiv.classList.add('show');
+            }
+        }
+        
+        async function splitTexts() {
+            const mixedText = document.getElementById('mixedInput').value;
+            const hasBlankLines = document.getElementById('hasBlankLines').checked;
+            
+            // エラー表示をクリア
+            const errorDiv = document.getElementById('split-error');
+            errorDiv.classList.remove('show');
+            
+            try {
+                const response = await fetch('/split', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        mixedText: mixedText,
+                        hasBlankLines: hasBlankLines
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('splitText1').value = data.text1;
+                    document.getElementById('splitText2').value = data.text2;
+                    document.getElementById('split-result').classList.add('show');
+                } else {
+                    errorDiv.textContent = '❌ エラー: ' + data.error;
+                    errorDiv.classList.add('show');
+                }
+            } catch (error) {
+                errorDiv.textContent = '❌ エラー: ' + error.message;
+                errorDiv.classList.add('show');
+            }
+        }
+    </script>
+</body>
+</html>
